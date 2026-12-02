@@ -15,13 +15,16 @@ export default function Handoff() {
   const run = runs.find(row => row.id === selected) ?? runs[0]
   const signed = handoffs.find(handoff => handoff.runId === run?.id)
   return <main>
-    <SectionHead title={meta.modules[3]} hint="检查输入快照和演算结论，签发并导出交接凭证。" />
+    <SectionHead title={meta.modules[3]} hint="检查输入快照、零点基准和演算结论，签发并导出交接凭证。" />
     {run ? <div className="work-grid">
       <div className="result-stack">
         <section className="panel"><h2>演算历史</h2><div className="run-list">{runs.map(row => <button key={row.id}
           className="run-choice" aria-pressed={run.id === row.id} onClick={() => { setSelected(row.id); setNote(''); setError('') }}>
-          <strong>{row.scenario}</strong><small>{rowTime(row.at)} · {row.inputs.length} 条输入</small>
+          <strong>{row.scenario}</strong><small>{rowTime(row.at)} · {row.inputs.length} 条输入 · {row.datums.length} 条零点</small>
         </button>)}</div></section>
+        <section className="panel"><h2>零点基准</h2>
+          {run.datums.length ? <ul className="datum-list">{run.datums.map(datum => <li key={datum}>{datum}</li>)}</ul> : <p className="muted">本份演算没有零点基准记录。</p>}
+        </section>
         <section className="panel">
           <div className="actions"><h2>交接凭证</h2><StatusPill tone={signed ? 'good' : 'neutral'}>{signed ? '已签发' : '待签发'}</StatusPill></div>
           {signed ? <p className="signed-note">{signed.note}<br /><small>{rowTime(signed.at)}</small></p> :

@@ -1,13 +1,13 @@
 export type Sample = { time: number; level: number }
 export type Span = { start: number; end: number }
 
-export function below(samples: Sample[], threshold: number, maxGap: number): Span[] {
+export function below(samples: Sample[], threshold: number): Span[] {
   const spans: Span[] = []
   for (let index = 1; index < samples.length; index++) {
     const left = samples[index - 1]
     const right = samples[index]
     const gap = right.time - left.time
-    if (gap > maxGap || left.level > threshold && right.level > threshold) continue
+    if (left.level > threshold && right.level > threshold) continue
     let start = left.time
     let end = right.time
     if (left.level > threshold || right.level > threshold) {
@@ -21,4 +21,13 @@ export function below(samples: Sample[], threshold: number, maxGap: number): Spa
     else spans.push({ start, end })
   }
   return spans
+}
+
+/** 找出超出间隔上限的相邻样点，标记为断开位置。 */
+export function gaps<T extends Sample>(samples: T[], maxGap: number): { left: T; right: T }[] {
+  const found: { left: T; right: T }[] = []
+  for (let index = 1; index < samples.length; index++) {
+    if (samples[index].time - samples[index - 1].time > maxGap) found.push({ left: samples[index - 1], right: samples[index] })
+  }
+  return found
 }

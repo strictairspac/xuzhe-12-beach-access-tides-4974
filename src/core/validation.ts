@@ -1,4 +1,5 @@
-import type { Field, InputValue, Item, Parameters } from './types'
+import { staffs } from '../domain/records'
+import type { Field, InputValue, Item, Parameters, ZeroDraft } from './types'
 
 export function validateFields(fields: Field[], values: Parameters) {
   for (const field of fields) {
@@ -26,4 +27,8 @@ export function emptyRecord(fields: Field[]): Item {
 
 export function fieldValue(raw: string, field: Field): InputValue {
   return field.type === 'number' && raw.trim() !== '' ? Number(raw) : raw
+}
+
+export function emptyZero(): ZeroDraft {
+  return { id: '', staff: staffs[0], from: '', to: '', offset: '', note: '' }
 }
